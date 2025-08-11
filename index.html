@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Ghana Remittance Rates</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      background: #f7f7f7;
+    }
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin-top: 20px;
+      background: white;
+      box-shadow: 0px 2px 6px rgba(0,0,0,0.1);
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 10px;
+      text-align: center;
+    }
+    th {
+      background-color: #4CAF50;
+      color: white;
+    }
+    tr:hover {
+      background-color: #f1f1f1;
+    }
+    a {
+      color: #4CAF50;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <h1>Best Remittance Rates to Ghana</h1>
+  <table id="ratesTable">
+    <thead>
+      <tr>
+        <th>Provider</th>
+        <th>Rate (GHS/£1)</th>
+        <th>Fee (£)</th>
+        <th>Updated</th>
+        <th>Link</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <script>
+    const sheetId = "1toPHJRszQWBI9eMm3yBe";
+    const url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:json`;
+
+    fetch(url)
+      .then(res => res.text())
+      .then(data => {
+        const json = JSON.parse(data.substr(47).slice(0, -2));
+        const rows = json.table.rows;
+        const tbody = document.querySelector("#ratesTable tbody");
+
+        rows.forEach((row, index) => {
+          if (index === 0) return; // Skip header row
+          const provider = row.c[0]?.v || "";
+          const rate = row.c[1]?.v || "";
+          const fee = row.c[2]?.v || "";
+          const updated = row.c[3]?.v || "";
+          const link = row.c[4]?.v || "";
+
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${provider}</td>
+            <td>${rate}</td>
+            <td>${fee}</td>
+            <td>${updated}</td>
+            <td><a href="${link}" target="_blank">Visit</a></td>
+          `;
+          tbody.appendChild(tr);
+        });
+      })
+      .catch(err => console.error("Error loading data:", err));
+  </script>
+</body>
+</html>
